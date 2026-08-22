@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="个人开源项目展示与聚合平台">
+  <title>Openfolio / 开源项目管理台</title>
+  <style>[hidden]{display:none!important}</style>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="grain"></div>
+  <div id="toast" class="toast" aria-live="polite"></div>
+  <main id="app">
+    <section id="auth-view" class="auth-shell">
+      <div class="auth-copy">
+        <p class="eyebrow">OPEN SOURCE / PERSONAL HUB</p>
+        <h1>把你的代码，<em>讲成一个故事。</em></h1>
+        <p class="lead">集中管理 GitHub 项目、同步真实数据，并生成一页让人愿意深入了解的开源作品集。</p>
+        <div class="proof-row"><span>项目聚合</span><span>实时统计</span><span>公开展示</span></div>
+      </div>
+      <div class="auth-card">
+        <div class="brand-mark">O<span>F</span></div>
+        <h2 id="auth-title">欢迎回来</h2>
+        <p id="auth-subtitle" class="muted">登录后继续整理你的开源空间</p>
+        <form id="auth-form">
+          <label id="username-field" class="field hidden">用户名<input name="username" autocomplete="username"></label>
+          <label id="email-field" class="field hidden">邮箱<input name="email" type="email" autocomplete="email"></label>
+          <label class="field">用户名或邮箱<input name="identifier" autocomplete="username" required></label>
+          <label class="field">密码<input name="password" type="password" autocomplete="current-password" required></label>
+          <button class="button primary full" type="submit" id="auth-submit">登录</button>
+        </form>
+        <div class="auth-actions"><button class="text-button" id="toggle-auth">还没有账号？立即注册</button><button class="text-button" id="forgot-password">忘记密码？</button></div>
+
+        <form id="reset-request-form" class="hidden" hidden>
+          <p class="muted">输入注册邮箱，生成重置链接（开发模式会直接返回 token）。</p>
+          <label class="field">邮箱<input name="email" type="email" required></label>
+          <button class="button primary full" type="submit">生成重置链接</button>
+          <button type="button" class="text-button" id="cancel-reset-request">返回登录</button>
+        </form>
+
+        <form id="reset-form" class="hidden" hidden>
+          <p class="muted">输入重置 token 与新密码完成重置。</p>
+          <label class="field">重置 token<input name="token" required></label>
+          <label class="field">新密码<input name="new_password" type="password" required></label>
+          <button class="button primary full" type="submit">重置密码</button>
+          <button type="button" class="text-button" id="cancel-reset">返回登录</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="dashboard-view" class="dashboard hidden" hidden>
+      <header class="topbar">
+        <a class="brand" href="./">OPEN<span>FOLIO</span></a>
+        <div class="top-actions">
+          <a id="public-link" class="button ghost" target="_blank">查看公开页 ↗</a>
+          <button id="share-button" class="button ghost">分享 ↗</button>
+          <button id="theme-toggle" class="icon-button" title="切换主题">☼</button>
+          <button id="logout-button" class="button ghost">退出</button>
+        </div>
+      </header>
+      <div class="dashboard-grid">
+        <aside class="sidebar">
+          <div class="profile-mini">
+            <div id="avatar" class="avatar">O</div>
+            <div><strong id="profile-name">开发者</strong><span id="profile-bio">正在构建中</span></div>
+          </div>
+          <nav>
+            <button class="nav-item active" data-section="overview">◈ 概览</button>
+            <button class="nav-item" data-section="projects">▣ 项目库</button>
+            <button class="nav-item" data-section="profile">◎ 个人资料</button>
+            <button class="nav-item" data-section="theme">◌ 展示设置</button>
+          </nav>
+          <div class="sidebar-note"><span>TIP</span> 将公开页分享给招聘者、协作者和每一个好奇你的访客。</div>
+        </aside>
+        <div class="content">
+          <section id="section-overview" class="content-section">
+            <div class="section-heading">
+              <div><p class="eyebrow">YOUR OPEN SOURCE UNIVERSE</p><h1>项目总览</h1></div>
+              <button class="button primary" data-action="new-project">+ 添加项目</button>
+            </div>
+            <div class="stat-grid">
+              <article class="stat-card accent"><span>项目总数</span><strong id="stat-projects">0</strong><small>已收录作品</small></article>
+              <article class="stat-card"><span>累计 Stars</span><strong id="stat-stars">0</strong><small>来自全部项目</small></article>
+              <article class="stat-card"><span>累计 Forks</span><strong id="stat-forks">0</strong><small>社区协作信号</small></article>
+              <article class="stat-card dark"><span>影响力评分</span><strong id="stat-score">0</strong><small>综合活跃度估算</small></article>
+            </div>
+            <div class="split-grid">
+              <article class="panel"><div class="panel-title"><h3>最受欢迎项目</h3><span>按 Stars 排序</span></div><div id="popular-list" class="popular-list"></div></article>
+              <article class="panel"><div class="panel-title"><h3>语言分布</h3><span>项目技术栈</span></div><div id="language-bars" class="bars"></div></article>
+            </div>
+            <div class="split-grid">
+              <article class="panel"><div class="panel-title"><h3>状态分布</h3><span>项目状态</span></div><div id="status-chart" class="donut-wrap"></div></article>
+              <article class="panel"><div class="panel-title"><h3>标签词云</h3><span>项目标签</span></div><div id="tag-cloud" class="tag-cloud"></div></article>
+            </div>
+            <article class="panel activity-panel"><div class="panel-title"><h3>活跃度趋势</h3><span>近 30 天</span></div><div id="activity-chart" class="activity-chart"></div></article>
+            <article class="panel"><div class="panel-title"><h3>同步记录</h3><span>最近的同步操作</span></div><div id="sync-log-list" class="sync-log-list"></div></article>
+          </section>
+
+          <section id="section-projects" class="content-section hidden" hidden>
+            <div class="section-heading"><div><p class="eyebrow">CURATED COLLECTION</p><h1>项目库</h1></div><div class="heading-actions"><button class="button ghost" id="import-github">从 GitHub 导入</button><button class="button ghost" id="import-gitee">从 Gitee 导入</button><button class="button primary" data-action="new-project">+ 添加项目</button></div></div>
+            <div class="filters"><input id="search-input" placeholder="搜索项目名称或描述"><select id="status-filter"><option value="">全部状态</option><option>规划中</option><option>开发中</option><option>稳定</option><option>暂停维护</option><option>已归档</option></select><select id="language-filter"><option value="">全部语言</option></select></div>
+            <div id="project-list" class="project-grid"></div>
+          </section>
+
+          <section id="section-profile" class="content-section hidden" hidden>
+            <div class="section-heading"><div><p class="eyebrow">THE PERSON BEHIND THE CODE</p><h1>个人资料</h1></div></div>
+            <form id="profile-form" class="panel form-panel">
+              <div class="form-grid"><label class="field">头像地址<input name="avatar_url" placeholder="https://..."></label><label class="field">公开昵称<input name="display_name" disabled></label><label class="field wide">个人简介<textarea name="bio" rows="4" placeholder="介绍你正在解决的问题..."></textarea></label><label class="field">GitHub<input name="github" placeholder="https://github.com/..."></label><label class="field">Gitee<input name="gitee"></label><label class="field">个人网站<input name="website"></label><label class="field">LinkedIn<input name="linkedin"></label></div>
+              <div class="form-footer"><span class="muted">用户名和邮箱用于登录，不在此处修改。</span><button class="button primary">保存资料</button></div>
+            </form>
+            <form id="password-form" class="panel form-panel">
+              <div class="panel-title"><h3>修改密码</h3><span>用于登录的密码</span></div>
+              <div class="form-grid"><label class="field">当前密码<input name="current_password" type="password" required></label><label class="field">新密码<input name="new_password" type="password" required></label></div>
+              <div class="form-footer"><span class="muted">新密码至少 6 位。</span><button class="button primary">更新密码</button></div>
+            </form>
+          </section>
+
+          <section id="section-theme" class="content-section hidden" hidden>
+            <div class="section-heading"><div><p class="eyebrow">MAKE IT YOURS</p><h1>展示设置</h1></div></div>
+            <form id="theme-form" class="panel form-panel"><div class="form-grid"><label class="field">页面标题<input name="page_title"></label><label class="field">主题模板<select name="template"><option value="cards">卡片画廊</option><option value="timeline">时间线</option><option value="list">极简列表</option></select></label><label class="field wide">页面描述<textarea name="page_summary" rows="3"></textarea></label><label class="field">主色<input name="primary" type="color"></label><label class="field">明暗模式<select name="mode"><option value="light">明亮</option><option value="dark">深色</option></select></label><label class="field">圆角风格<select name="radius"><option value="medium">适中</option><option value="sharp">利落</option><option value="soft">柔和</option></select></label><label class="field">字号<select name="font_scale"><option value="normal">正常</option><option value="large">较大</option><option value="small">较小</option></select></label><label class="field">布局方向<select name="layout"><option value="grid">网格</option><option value="stack">纵向</option></select></label></div><div class="form-footer"><span class="muted">公开页会实时使用这里的配色和标题。</span><button class="button primary">保存设置</button></div></form>
+            <div class="panel"><div class="panel-title"><h3>个人徽标</h3><span>可嵌入 README 的 SVG 徽标</span></div><div id="badge-preview-wrap" class="badge-preview-wrap"><img id="badge-preview" alt="个人开源徽标"><div class="badge-marks"><code id="badge-markdown"></code><button class="small-button" id="copy-badge">复制 Markdown</button></div></div></div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="project-dialog">
+    <form id="project-form" method="dialog" class="dialog-card">
+      <div class="dialog-heading"><div><p class="eyebrow">PROJECT ENTRY</p><h2 id="dialog-title">添加项目</h2></div><button type="button" class="close-button" id="close-dialog">×</button></div>
+      <input type="hidden" name="id">
+      <div class="form-grid">
+        <label class="field">项目名称<input name="name" required></label>
+        <label class="field">编程语言<input name="language" placeholder="Go"></label>
+        <label class="field wide">仓库地址<input name="url" type="url" placeholder="https://github.com/..." required></label>
+        <label class="field wide">项目描述<textarea name="description" rows="3"></textarea></label>
+        <label class="field">项目状态<select name="status"><option>规划中</option><option selected>开发中</option><option>稳定</option><option>暂停维护</option><option>已归档</option></select></label>
+        <label class="field">标签<input name="tags_text" placeholder="后端, 工具, 开源"></label>
+        <label class="field">部署地址<input name="deploy_url" type="url"></label>
+        <label class="field">示例网站<input name="demo_url" type="url"></label>
+        <label class="field">封面图 URL<input name="cover_url" type="url" placeholder="留空将在同步时自动从 README 提取"></label>
+        <label class="field checkbox-field"><input type="checkbox" name="is_pinned"> 置顶项目</label>
+        <label class="field wide">项目介绍<textarea name="intro" rows="3"></textarea></label>
+        <label class="field wide">快速开始<textarea name="quick_start" rows="3"></textarea></label>
+      </div>
+      <div class="sub-section">
+        <div class="sub-section-title"><h4>项目截图</h4><button type="button" class="small-button" id="add-screenshot">+ 添加截图</button></div>
+        <div id="screenshots-list" class="repeat-list"></div>
+      </div>
+      <div class="sub-section">
+        <div class="sub-section-title"><h4>版本历史</h4><button type="button" class="small-button" id="add-version">+ 添加版本</button></div>
+        <div id="versions-list" class="repeat-list"></div>
+      </div>
+      <div class="form-footer"><button type="button" class="button ghost" id="cancel-dialog">取消</button><button class="button primary">保存项目</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="detail-dialog"></dialog>
+
+  <div id="share-popover" class="share-popover hidden" hidden>
+    <h4>分享你的开源空间</h4>
+    <label class="field">公开链接<input id="share-link" readonly></label>
+    <button class="small-button" id="copy-share-link">复制链接</button>
+    <label class="field">徽标 Markdown<input id="share-badge" readonly></label>
+    <button class="small-button" id="copy-share-badge">复制徽标</button>
+    <label class="field">嵌入 iframe<input id="share-embed" readonly></label>
+    <button class="small-button" id="copy-share-embed">复制嵌入代码</button>
+    <button class="small-button" id="native-share">使用系统分享</button>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
