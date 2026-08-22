@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Theme.PageTitle}}</title>
+  <meta name="description" content="{{.Theme.PageSummary}}">
+  <link rel="canonical" href="/u/{{.User.Username}}">
+  <meta name="theme-color" content="{{.Theme.Primary}}">
+  <!-- Open Graph / SEO -->
+  <meta property="og:type" content="profile">
+  <meta property="og:title" content="{{.Theme.PageTitle}}">
+  <meta property="og:description" content="{{.Theme.PageSummary}}">
+  <meta property="og:url" content="/u/{{.User.Username}}">
+  <meta property="og:site_name" content="Openfolio">
+  {{if .User.AvatarURL}}<meta property="og:image" content="{{.User.AvatarURL}}">{{else}}{{range .Projects}}{{if .CoverURL}}<meta property="og:image" content="{{.CoverURL}}">{{end}}{{end}}{{end}}
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{.Theme.PageTitle}}">
+  <meta name="twitter:description" content="{{.Theme.PageSummary}}">
+  <style>
+    [hidden]{display:none!important}
+    :root{
+      --accent:{{.Theme.Primary}};
+      --radius:{{radius .Theme.Radius}};
+      --font-scale:{{fontScale .Theme.FontScale}};
+    }
+    body{font-size:calc(16px * var(--font-scale));}
+  </style>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="grain mode-{{.Theme.Mode}} layout-{{.Theme.Layout}}" data-username="{{.User.Username}}">
+  <div id="toast" class="toast" aria-live="polite"></div>
+  <main class="public-page">
+    <header class="public-header">
+      <div>
+        <p class="eyebrow">OPEN SOURCE PORTFOLIO</p>
+        <h1>{{.Theme.PageTitle}}</h1>
+        <p class="lead">{{.Theme.PageSummary}}</p>
+      </div>
+      <a class="button ghost" href="/">创建你的空间 ↗</a>
+    </header>
+    <section class="public-profile">
+      <div class="avatar">{{firstChar .User.Username | upper}}</div>
+      <div>
+        <strong>@{{.User.Username}}</strong>
+        <p>{{if .User.Bio}}{{.User.Bio}}{{else}}持续构建，持续分享。{{end}}</p>
+        {{if .User.Social.GitHub}}<a class="social-link" href="{{.User.Social.GitHub}}" target="_blank" rel="noopener">GitHub ↗</a>{{end}}
+        {{if .User.Social.Gitee}}<a class="social-link" href="{{.User.Social.Gitee}}" target="_blank" rel="noopener">Gitee ↗</a>{{end}}
+        {{if .User.Social.Website}}<a class="social-link" href="{{.User.Social.Website}}" target="_blank" rel="noopener">Website ↗</a>{{end}}
+      </div>
+    </section>
+    <div class="public-stats">
+      <span><b>{{.Stats.ProjectCount}}</b> 项目</span>
+      <span><b>{{.Stats.TotalStars}}</b> Stars</span>
+      <span><b>{{.Stats.TotalForks}}</b> Forks</span>
+      <span><b>{{.Stats.InfluenceScore}}</b> 影响力</span>
+    </div>
+    <section class="public-projects">
+      {{if eq .Theme.Template "timeline"}}
+        <ol class="timeline-list">
+        {{range .Projects}}
+          <li class="timeline-item">
+            <span class="timeline-dot">●</span>
+            <article class="project-card" data-detail="{{.ID}}">
+              <div class="project-top"><h3>{{.Name}}</h3><span class="status">{{.Status}}</span></div>
+              <p>{{if .Description}}{{.Description}}{{else}}暂无描述{{end}}</p>
+              <div class="project-tags">{{range .Tags}}<span class="tag">#{{.}}</span>{{end}}</div>
+              <div class="project-meta"><span>{{if .Language}}{{.Language}}{{else}}Open Source{{end}}</span><span>★ {{.Stars}} · ⑂ {{.Forks}}</span></div>
+              <div class="card-actions"><button class="small-button" data-detail="{{.ID}}">查看详情</button><a class="small-button" href="{{.URL}}" target="_blank" rel="noopener">仓库 ↗</a></div>
+            </article>
+          </li>
+        {{end}}
+        </ol>
+      {{else if eq .Theme.Template "list"}}
+        <ul class="compact-list">
+        {{range .Projects}}
+          <li class="compact-row" data-detail="{{.ID}}">
+            <div class="compact-main"><h3>{{.Name}}</h3><p>{{if .Description}}{{.Description}}{{else}}暂无描述{{end}}</p></div>
+            <div class="compact-meta"><span class="status">{{.Status}}</span><span>{{if .Language}}{{.Language}}{{else}}—{{end}}</span><span>★ {{.Stars}} · ⑂ {{.Forks}}</span></div>
+            <button class="small-button" data-detail="{{.ID}}">详情</button>
+          </li>
+        {{end}}
+        </ul>
+      {{else}}
+        {{range .Projects}}
+          <article class="project-card" data-detail="{{.ID}}">
+            {{if .CoverURL}}<div class="card-cover" style="background-image:url('{{.CoverURL}}')"></div>{{end}}
+            <div class="project-top"><h3>{{.Name}}</h3><span class="status">{{.Status}}</span></div>
+            <p>{{if .Description}}{{.Description}}{{else}}暂无描述{{end}}</p>
+            <div class="project-tags">{{range .Tags}}<span class="tag">#{{.}}</span>{{end}}</div>
+            <div class="project-meta"><span>{{if .Language}}{{.Language}}{{else}}Open Source{{end}}</span><span>★ {{.Stars}} · ⑂ {{.Forks}}</span></div>
+            <div class="card-actions"><button class="small-button" data-detail="{{.ID}}">查看详情</button><a class="small-button" href="{{.URL}}" target="_blank" rel="noopener">仓库 ↗</a></div>
+          </article>
+        {{end}}
+      {{end}}
+    </section>
+    <footer class="public-footer">
+      <span>由 Openfolio 生成 · <img src="/badge/{{.User.Username}}.svg" alt="开源徽标" class="badge-preview"></span>
+      <button class="small-button" id="share-button" data-username="{{.User.Username}}">分享 ↗</button>
+    </footer>
+  </main>
+  <dialog id="detail-dialog"></dialog>
+  <script id="page-data" type="application/json">{{.JSON}}</script>
+  <script src="/app.js"></script>
+</body>
+</html>
