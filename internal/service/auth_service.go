@@ -49,8 +49,16 @@ func (s *AuthService) Register(username, email, password string) (domain.User, s
 		if err != nil {
 			return err
 		}
+		// userID 在 store 写锁内生成并去重，避免锁外生成与并发注册撞车。
+		var userID string
+		for {
+			candidate := newID("user")
+			if !userIDExists(data.Users, candidate) {
+				userID = candidate
+				break
+			}
+		}
 		now := time.Now()
-		userID := newID("user")
 		user = domain.User{
 			ID:           userID,
 			Username:     username,
@@ -218,4 +226,14 @@ func (s *AuthService) ResetPassword(token, new string) (domain.User, string, err
 func publicUser(user domain.User) domain.User {
 	user.PasswordHash, user.PasswordSalt = "", ""
 	return user
+}
+
+// userIDExists 判断给定 ID 是否已存在于用户列表。O(n)，仅在 Register 临界区内调用。
+func userIDExists(users []domain.User, id string) bool {
+	for _, u := range users {
+		if u.ID == id {
+			return true
+		}
+	}
+	return false
 }

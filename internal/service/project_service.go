@@ -57,9 +57,6 @@ func (s *ProjectService) Create(userID string, project domain.Repository) (domai
 	if strings.TrimSpace(project.Name) == "" || strings.TrimSpace(project.URL) == "" {
 		return domain.Repository{}, ErrInvalidInput
 	}
-	now := time.Now()
-	projectID := newID("repo")
-	project.ID = projectID
 	project.UserID = userID
 	project.Name = strings.TrimSpace(project.Name)
 	project.URL = strings.TrimSpace(project.URL)
@@ -68,12 +65,34 @@ func (s *ProjectService) Create(userID string, project domain.Repository) (domai
 	project.Tags = cleanTags(project.Tags)
 	project.Screenshots = normalizeScreenshots(project.Screenshots)
 	project.Versions = normalizeVersions(project.Versions)
-	project.CreatedAt, project.UpdatedAt = now, now
 	err := s.store.Update(func(data *domain.Data) error {
+		// ID 生成与唯一性校验都在 store 写锁内完成，避免「锁外生成 ID → 锁内追加」
+		// 期间另一并发 Create 生成相同 ID 一起入库的竞态。newID 已用 crypto/rand，
+		// 碰撞概率忽略不计，循环兜底仅作防御，确保不会以重复 ID 追加记录。
+		for {
+			id := newID("repo")
+			if repositoryIDExists(data.Repositories, id) {
+				continue
+			}
+			project.ID = id
+			break
+		}
+		now := time.Now()
+		project.CreatedAt, project.UpdatedAt = now, now
 		data.Repositories = append(data.Repositories, project)
 		return nil
 	})
 	return project, err
+}
+
+// repositoryIDExists 判断给定 ID 是否已存在于仓库列表。O(n)，仅在 Create 临界区内调用。
+func repositoryIDExists(repos []domain.Repository, id string) bool {
+	for _, r := range repos {
+		if r.ID == id {
+			return true
+		}
+	}
+	return false
 }
 
 func (s *ProjectService) Update(userID, projectID string, input domain.Repository) (domain.Repository, error) {
