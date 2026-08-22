@@ -236,6 +236,12 @@ func (s *SyncService) EnqueueRetry(userID, projectID string) {
 	}
 }
 
+// AppendLog 供 worker 等外部调用方记录同步日志，确保重试耗尽等终态
+// 也能落到 SyncLogs，否则前端只能看到中途的 failed 而看不到收敛结果。
+func (s *SyncService) AppendLog(userID, projectID, status, message string) error {
+	return s.appendLog(userID, projectID, status, message)
+}
+
 func (s *SyncService) appendLog(userID, projectID, status, message string) error {
 	return s.store.Update(func(data *domain.Data) error {
 		data.SyncLogs = append(data.SyncLogs, domain.SyncLog{
