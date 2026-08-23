@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{(index .Projects 0).Name}} · {{.User.Username}}</title>
+  <meta name="description" content="{{if (index .Projects 0).Description}}{{(index .Projects 0).Description}}{{else}}{{(index .Projects 0).Name}}{{end}}">
+  <link rel="canonical" href="/u/{{.User.Username}}/p/{{(index .Projects 0).ID}}">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="{{(index .Projects 0).Name}} · {{.User.Username}}">
+  <meta property="og:description" content="{{if (index .Projects 0).Description}}{{(index .Projects 0).Description}}{{else}}{{(index .Projects 0).Name}}{{end}}">
+  {{if (index .Projects 0).CoverURL}}<meta property="og:image" content="{{(index .Projects 0).CoverURL}}">{{else if .User.AvatarURL}}<meta property="og:image" content="{{.User.AvatarURL}}">{{end}}
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    [hidden]{display:none!important}
+    :root{--accent:{{.Theme.Primary}};--radius:{{radius .Theme.Radius}};--font-scale:{{fontScale .Theme.FontScale}};}
+    body{font-size:calc(16px * var(--font-scale));}
+  </style>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="grain mode-{{.Theme.Mode}}">
+  <div id="toast" class="toast" aria-live="polite"></div>
+  <main class="project-detail-page">
+    <header class="detail-header">
+      <a class="back-link" href="/u/{{.User.Username}}">← 返回 {{.User.Username}} 的开源空间</a>
+      <div class="detail-title-row">
+        <div>
+          <p class="eyebrow">PROJECT</p>
+          <h1>{{(index .Projects 0).Name}}</h1>
+          <div class="detail-badges">
+            <span class="status">{{(index .Projects 0).Status}}</span>
+            {{if (index .Projects 0).Language}}<span class="badge-chip">{{(index .Projects 0).Language}}</span>{{end}}
+            <span class="badge-chip">★ {{(index .Projects 0).Stars}} · ⑂ {{(index .Projects 0).Forks}}</span>
+          </div>
+        </div>
+        <div class="detail-actions">
+          {{if (index .Projects 0).DeployURL}}<a class="button primary" href="{{(index .Projects 0).DeployURL}}" target="_blank" rel="noopener">部署 ↗</a>{{end}}
+          {{if (index .Projects 0).DemoURL}}<a class="button ghost" href="{{(index .Projects 0).DemoURL}}" target="_blank" rel="noopener">示例 ↗</a>{{end}}
+          <a class="button ghost" href="{{(index .Projects 0).URL}}" target="_blank" rel="noopener">仓库 ↗</a>
+        </div>
+      </div>
+    </header>
+    <section class="detail-body">
+      {{if (index .Projects 0).Description}}<p class="detail-description">{{(index .Projects 0).Description}}</p>{{end}}
+      {{if (index .Projects 0).Intro}}<div class="detail-section"><h3>项目介绍</h3><div class="detail-text">{{(index .Projects 0).Intro}}</div></div>{{end}}
+      {{if (index .Projects 0).QuickStart}}<div class="detail-section"><h3>快速开始</h3><pre class="detail-code">{{(index .Projects 0).QuickStart}}</pre></div>{{end}}
+      {{if len (index .Projects 0).Screenshots | gt 0}}
+      <div class="detail-section">
+        <h3>项目截图</h3>
+        <div class="screenshot-gallery">
+          {{range (index .Projects 0).Screenshots}}
+          <figure class="screenshot-item">
+            <img src="{{.URL}}" alt="{{.Caption}}" loading="lazy">
+            {{if .Caption}}<figcaption>{{.Caption}}</figcaption>{{end}}
+          </figure>
+          {{end}}
+        </div>
+      </div>
+      {{end}}
+      {{if len (index .Projects 0).Versions | gt 0}}
+      <div class="detail-section">
+        <h3>版本历史</h3>
+        <table class="version-table">
+          <thead><tr><th>版本</th><th>发布时间</th><th>变更日志</th></tr></thead>
+          <tbody>
+          {{range (index .Projects 0).Versions}}
+            <tr><td>{{.Version}}</td><td>{{formatDate .ReleasedAt}}</td><td>{{.ChangeLog}}</td></tr>
+          {{end}}
+          </tbody>
+        </table>
+      </div>
+      {{end}}
+      <div class="detail-tags">
+        {{range (index .Projects 0).Tags}}<span class="tag">#{{.}}</span>{{end}}
+      </div>
+    </section>
+  </main>
+  <script id="page-data" type="application/json">{{.JSONDetail}}</script>
+  <script src="/app.js"></script>
+</body>
+</html>
