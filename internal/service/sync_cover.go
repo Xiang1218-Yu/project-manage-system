@@ -69,9 +69,11 @@ func (s *SyncService) resolveImageURL(repoURL, image string, remote remoteRepo) 
 	if err != nil {
 		return ""
 	}
+	// 部分托管平台未返回 default_branch 时按平台回退，避免对空串切片导致崩溃，
+	// 同时尽量让相对图片仍可解析（GitHub 用 main，Gitee 用 master）。
 	branch := remote.DefaultBranch
 	if branch == "" {
-		branch = remote.DefaultBranch[:1]
+		branch = defaultBranchFor(repoURL)
 	}
 	switch {
 	case strings.HasPrefix(image, "/"):
@@ -105,4 +107,17 @@ func ownerName(repoURL string) (owner, name string, err error) {
 		return "", "", fmt.Errorf("invalid repo url")
 	}
 	return parts[0], strings.TrimSuffix(parts[1], ".git"), nil
+}
+
+// defaultBranchFor 返回平台约定的默认分支，用于 API 未返回 default_branch 时的回退。
+// GitHub 约定 main，Gitee 约定 master；无法识别平台时退回 main。
+func defaultBranchFor(repoURL string) string {
+	kind, err := resolveProvider(repoURL)
+	if err != nil {
+		return "main"
+	}
+	if kind == providerGitee {
+		return "master"
+	}
+	return "main"
 }
