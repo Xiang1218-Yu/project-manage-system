@@ -112,9 +112,11 @@ func (s *AuthService) UpdateProfile(userID string, input domain.User) (domain.Us
 			user := &data.Users[i]
 			input.Bio = strings.TrimSpace(input.Bio)
 			input.AvatarURL = strings.TrimSpace(input.AvatarURL)
+			// 个人资料更新为局部更新：仅应用 bio/avatar/social/theme，
+			// 不得触碰 Username/Email/Password 等身份字段——调用方在
+			// handler 层已剔除这些字段，若用空值覆盖会导致账号无法登录
+			// 与密码找回失败。ApplyProfilePatch 仅写入允许变更的字段。
 			user.ApplyProfilePatch(input)
-			user.Username = strings.TrimSpace(input.Username)
-			user.Email = strings.TrimSpace(input.Email)
 			user.UpdatedAt = time.Now()
 			result = publicUser(*user)
 			return nil
